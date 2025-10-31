@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>日本語→英語 テスト</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px; }
+    #question { font-size: 24px; margin: 20px; }
+    input { font-size: 18px; padding: 5px; width: 250px; margin: 10px; }
+    button { padding: 8px 18px; font-size: 16px; margin: 10px; }
+    #result { font-size: 20px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>日本語 → 英語 テスト</h1>
+  <div id="question"></div>
+  <input type="text" id="answer" placeholder="英語で入力"><br>
+  <button id="actionBtn">答える</button><br>
+  <button id="retryBtn" style="display:none;">間違い直し</button>
+  <button id="endBtn" style="display:none;">終了</button>
+  <p id="result"></p>
+
+  <script>
+    let vocabList = JSON.parse(localStorage.getItem('vocabList')) || [];
+    let currentIndex = 0;
+    let score = 0;
+    let wrongList = [];
+    let retryMode = false;
+    let mode = "answer"; // "answer" または "next"
+
+    const question = document.getElementById('question');
+    const answerInput = document.getElementById('answer');
+    const actionBtn = document.getElementById('actionBtn');
+    const result = document.getElementById('result');
+    const retryBtn = document.getElementById('retryBtn');
+    const endBtn = document.getElementById('endBtn');
+
+    function showQuestion() {
+      if (currentIndex < vocabList.length) {
+        question.textContent = vocabList[currentIndex].jp;
+        result.textContent = "";
+        answerInput.value = "";
+        answerInput.focus();
+        mode = "answer";
+        actionBtn.textContent = "答える";
+      } else {
+        showResult();
+      }
+    }
+
+    function checkAnswer() {
+      const userAns = answerInput.value.trim().toLowerCase();
+      const correct = vocabList[currentIndex].en.toLowerCase();
+      if (userAns === correct) {
+        result.textContent = "⭕ 正解！";
+        score++;
+      } else {
+        result.textContent = `❌ 不正解。正答: ${correct}`;
+        wrongList.push(vocabList[currentIndex]);
+      }
+      mode = "next";
+      actionBtn.textContent = "次へ";
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      showQuestion();
+    }
+
+    function showResult() {
+      question.textContent = `テスト終了！`;
+      result.textContent = `スコア: ${score} / ${vocabList.length}`;
+      answerInput.style.display = "none";
+      actionBtn.style.display = "none";
+      if (wrongList.length > 0 && !retryMode) {
+        retryBtn.style.display = "inline-block";
+      }
+      endBtn.style.display = "inline-block";
+    }
+
+    function retryWrong() {
+      if (wrongList.length === 0) return;
+      vocabList = wrongList;
+      wrongList = [];
+      retryMode = true;
+      score = 0;
+      currentIndex = 0;
+      answerInput.style.display = "inline-block";
+      actionBtn.style.display = "inline-block";
+      retryBtn.style.display = "none";
+      endBtn.style.display = "none";
+      showQuestion();
+    }
+
+    // ボタン動作
+    actionBtn.addEventListener('click', () => {
+      if (mode === "answer") checkAnswer();
+      else nextQuestion();
+    });
+
+    retryBtn.addEventListener('click', retryWrong);
+    endBtn.addEventListener('click', () => location.reload());
+
+    // Enterキー対応
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (mode === "answer") checkAnswer();
+        else nextQuestion();
+      }
+    });
+
+    if (vocabList.length > 0) showQuestion();
+    else question.textContent = "教師が単語を登録していません。";
+  </script>
+</body>
+</html>

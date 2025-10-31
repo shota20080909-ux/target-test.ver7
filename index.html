@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>教師用ページ</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 30px; }
+    textarea { width: 80%; max-width: 500px; height: 200px; margin: 10px 0; }
+    button { margin: 10px; padding: 8px 15px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>単語登録（日本語 → 英語）</h1>
+  <p>以下のように1行ずつ入力してください（例：<br>りんご,apple）</p>
+  <textarea id="wordList" placeholder="例：\nりんご,apple\n犬,dog"></textarea><br>
+  <button onclick="saveWords()">登録</button>
+  <p id="message"></p>
+  <a href="student.html" target="_blank">▶ 生徒用ページを開く</a>
+
+  <script>
+    function saveWords() {
+      const lines = document.getElementById('wordList').value.trim().split('\n');
+      const data = [];
+      for (let line of lines) {
+        const [jp, en] = line.split(',').map(v => v.trim());
+        if (jp && en) data.push({ jp, en });
+      }
+      localStorage.setItem('vocabList', JSON.stringify(data));
+      document.getElementById('message').textContent = "✅ 単語を登録しました！";
+    }
+  </script>
+</body>
+</html>
